@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YouTube 360 Trial</title>
+  <style>
+    body { margin:0; font-family: system-ui, sans-serif; background:#000; }
+    #player { width:100vw; height:56.25vw; max-height:100vh; max-width:177.78vh; margin:0 auto; background:#000;}
+    .hotspot { position:fixed; top:12px; left:12px; background:rgba(0,0,0,.6); color:#fff; padding:8px 10px; border-radius:8px; display:none; }
+    .controls { position:fixed; right:12px; top:12px; background:rgba(0,0,0,.6); color:#fff; padding:8px 10px; border-radius:8px; }
+    button { margin-right:6px; }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <div class="hotspot" id="hs1">
+    <strong>Info</strong><br />
+    This is a timed overlay. (YouTube cannot anchor a hotspot to a point in the 360 scene.)
+    <div style="margin-top:6px;"><button id="hs1btn">Got it</button></div>
+  </div>
+  <div class="controls">
+    <button id="play">Play</button>
+    <button id="pause">Pause</button>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    let player;
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        videoId: 'YOUR_VIDEO_ID', // <-- replace with the ID after v=
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, enablejsapi: 1, origin: location.origin },
+        events: { 'onReady': onReady, 'onStateChange': onStateChange }
+      });
+    }
+    function onReady() {
+      document.getElementById('play').onclick = () => player.playVideo();
+      document.getElementById('pause').onclick = () => player.pauseVideo();
+    }
+
+    // Timed overlay example
+    const hs1 = document.getElementById('hs1');
+    const hs1btn = document.getElementById('hs1btn');
+    let showedHS1 = false;
+    setInterval(() => {
+      if (!player || typeof player.getCurrentTime !== 'function') return;
+      const t = player.getCurrentTime();
+      if (!showedHS1 && t >= 15) { hs1.style.display = 'block'; showedHS1 = true; }  // show at 00:15
+      if (showedHS1 && t >= 30) { hs1.style.display = 'none'; }                      // hide at 00:30
+    }, 250);
+    hs1btn.addEventListener('click', () => {
+      hs1.style.display = 'none';
+      // TODO (later): send SCORM/xAPI "interacted" event here
+    });
+
+    function onStateChange(e) {
+      // hooks available: PLAYING, PAUSED, ENDED
+      // console.log('state', e.data);
+    }
+
+    // Optional: set where the viewer looks in the 360 sphere
+    // player.setSphericalProperties({ yaw: 90, pitch: 0, fov: 80 });
+  </script>
+</body>
+</html>

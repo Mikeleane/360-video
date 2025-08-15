@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>360 Trial</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    html,body {height:100%;margin:0}
+    .ui{position:fixed;top:12px;left:12px;z-index:2;background:rgba(0,0,0,.45);color:#fff;padding:8px 10px;border-radius:8px;font-family:system-ui,sans-serif}
+    .ui button{margin-right:6px}
+  </style>
+</head>
+<body>
+  <div class="ui">
+    <button id="playBtn">Play video</button>
+    <button id="imageBtn">Use image</button>
+    <span id="status">ready</span>
+  </div>
+
+  <a-scene>
+    <a-assets>
+      <!-- Put your equirectangular 360° MP4 at assets/video360.mp4 -->
+      <video id="vid" src="assets/video360.mp4" muted autoplay loop crossorigin="anonymous" playsinline webkit-playsinline></video>
+      <img id="fallback" src="assets/fallback-360.jpg">
+    </a-assets>
+
+    <!-- Start with the image; toggle to the video -->
+    <a-sky id="sky" src="#fallback"></a-sky>
+    <a-videosphere id="videosphere" src="#vid" visible="false"></a-videosphere>
+
+    <!-- Simple hotspot you can click or gaze at -->
+    <a-entity position="0 1.6 -2">
+      <a-sphere id="hotspot-1" radius="0.08" color="#FFEE00" class="clickable"></a-sphere>
+      <a-text value="Info" align="center" position="0 0.2 0"></a-text>
+    </a-entity>
+
+    <!-- Camera + cursor (click or gaze) -->
+    <a-entity camera look-controls>
+      <a-entity cursor="fuse:true; fuseTimeout:1200"
+                position="0 0 -1"
+                geometry="primitive:ring;radiusInner:0.01;radiusOuter:0.015">
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const sky = document.getElementById('sky');
+    const videoSphere = document.getElementById('videosphere');
+    const vid = document.getElementById('vid');
+    const status = document.getElementById('status');
+
+    document.getElementById('playBtn').addEventListener('click', async () => {
+      try {
+        videoSphere.setAttribute('visible', true);
+        sky.setAttribute('visible', false);
+        if (vid.paused) await vid.play();
+        status.textContent = 'video playing';
+      } catch(e) {
+        status.textContent = 'tap again to allow playback';
+      }
+    });
+
+    document.getElementById('imageBtn').addEventListener('click', () => {
+      videoSphere.setAttribute('visible', false);
+      sky.setAttribute('visible', true);
+      status.textContent = 'image mode';
+    });
+
+    document.getElementById("hotspot-1").addEventListener("click", () => {
+      alert("Hotspot activated! Replace this with your info UI or navigation.");
+      // TODO (later): send SCORM/xAPI event here
+    });
+  </script>
+</body>
+</html>
